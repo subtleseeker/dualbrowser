@@ -1,0 +1,55 @@
+#!/bin/bash
+# DualBrowser CLI helper
+
+CMD="${1:-status}"
+
+case "$CMD" in
+    toggle|-t)
+        open "dualbrowser://toggle"
+        echo "Toggled DualBrowser mode."
+        ;;
+    personal|-p)
+        MINUTES="${2:-60}"
+        open "dualbrowser://override?browser=personal&minutes=$MINUTES"
+        echo "Set DualBrowser to Personal mode for $MINUTES minutes."
+        ;;
+    work|-w)
+        MINUTES="${2:-60}"
+        open "dualbrowser://override?browser=work&minutes=$MINUTES"
+        echo "Set DualBrowser to Work mode for $MINUTES minutes."
+        ;;
+    auto|-a)
+        open "dualbrowser://set?mode=lastActive"
+        echo "Set DualBrowser to Follow Last Active (Auto)."
+        ;;
+    schedule|-s)
+        open "dualbrowser://set?mode=timeBased"
+        echo "Set DualBrowser to Time-Based Schedule."
+        ;;
+    clear|-c)
+        open "dualbrowser://override?browser=clear"
+        echo "Cleared temporary overrides."
+        ;;
+    open|-o)
+        shift
+        URL="$1"
+        if [ -n "$URL" ]; then
+            open -a "DualBrowser" "$URL"
+        else
+            echo "Usage: db-switch open <url>"
+        fi
+        ;;
+    status|*)
+        echo "=== DualBrowser Status ==="
+        defaults read com.subtleseeker.DualBrowser 2>/dev/null || echo "DualBrowser has not been run yet."
+        echo ""
+        echo "Commands:"
+        echo "  db-switch toggle           Toggle between Work and Personal override"
+        echo "  db-switch personal [mins]  Switch to Personal for N mins (default 60)"
+        echo "  db-switch work [mins]      Switch to Work for N mins (default 60)"
+        echo "  db-switch auto             Follow Last Active browser"
+        echo "  db-switch schedule         Use Time-Based schedule"
+        echo "  db-switch clear            Clear any temporary override"
+        echo "  db-switch open <url>       Open a URL using DualBrowser"
+        ;;
+esac
